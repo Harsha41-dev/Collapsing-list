@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Collapsing LI Family – Hover to Reveal Children</title>
+<style>
+  :root { --bg:#12161c; --panel:#1c2230; --ink:#eaf0ff; --muted:#a9b3c6; --accent:#46a98a; }
+
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:900px; margin:48px auto; padding:0 20px; }
+  h1 { margin:0 0 8px; font-size:32px; }
+  p  { margin:0 0 20px; color:var(--muted); }
+
+  /* Base list styling */
+  .tree, .tree ul { list-style:none; margin:0; padding:0; }
+  .tree > li {
+    background:var(--panel);
+    border-radius:12px;
+    padding:12px 14px;
+    margin:10px 0;
+    position:relative;
+  }
+  .tree > li:hover { outline:1px solid rgba(255,255,255,.06); }
+
+  /* Hide ALL descendant <li> by default */
+  .tree li li {
+    height:0;
+    visibility:hidden;
+    overflow:hidden;
+    pointer-events:none;
+    margin:0;
+    padding:0;
+  }
+
+  /* On hover/focus of a parent LI, show ONLY its direct children (LI) inside its first element child (UL) */
+  .tree li:hover > * > li,
+  .tree li:focus-within > * > li {
+    height:auto;
+    visibility:visible;
+    overflow:visible;
+    pointer-events:auto;
+    padding:6px 10px;
+    margin:4px 0;
+    border-radius:8px;
+  }
+
+  /* Nice indent + guide line for nested ULs */
+  .tree li > ul {
+    margin-left:14px;
+    padding-left:12px;
+    border-left:1px dashed rgba(255,255,255,.12);
+  }
+
+  /* Visual affordance when hovering items */
+  .tree li:hover > * > li:hover {
+    background:rgba(255,255,255,.05);
+  }
+
+  /* Make parents focusable for keyboard (we’ll add tabindex in HTML on nodes with children) */
+  .parent:focus { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* Optional caret for items that HAVE children (modern browsers) */
+  .tree li:has(> ul)::after {
+    content:"▸";
+    position:absolute; right:12px; top:12px;
+    color:var(--muted); font-size:14px; transition:transform .2s ease;
+  }
+  .tree li:hover:has(> ul)::after,
+  .tree li:focus-within:has(> ul)::after { transform:rotate(90deg); }
+
+  /* Small chips for leaf nodes (purely visual) */
+  .leaf { display:inline-block; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Collapsing “LI family” (hover to expand children)</h1>
+    <p>Hover a parent item to reveal its direct children. Keyboard users can <em>Tab</em> to a parent (it has <code>tabindex="0"</code>) to expand via <code>:focus-within</code>.</p>
+
+    <ul class="tree">
+      <li class="parent" tabindex="0">Frontend
+        <ul>
+          <li><span class="leaf">HTML</span></li>
+          <li class="parent" tabindex="0">CSS
+            <ul>
+              <li><span class="leaf">Flexbox</span></li>
+              <li><span class="leaf">Grid</span></li>
+              <li class="parent" tabindex="0">Motion
+                <ul>
+                  <li><span class="leaf">Transitions</span></li>
+                  <li><span class="leaf">Keyframes</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li class="parent" tabindex="0">JavaScript
+            <ul>
+              <li><span class="leaf">DOM</span></li>
+              <li><span class="leaf">Events</span></li>
+              <li class="parent" tabindex="0">Patterns
+                <ul>
+                  <li><span class="leaf">Modules</span></li>
+                  <li><span class="leaf">Prototypes</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="parent" tabindex="0">Backend
+        <ul>
+          <li><span class="leaf">Node.js</span></li>
+          <li class="parent" tabindex="0">Databases
+            <ul>
+              <li><span class="leaf">PostgreSQL</span></li>
+              <li><span class="leaf">MongoDB</span></li>
+            </ul>
+          </li>
+          <li class="parent" tabindex="0">Auth
+            <ul>
+              <li><span class="leaf">Sessions</span></li>
+              <li><span class="leaf">JWT</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <!-- Optional: tiny helper for touch devices to “pin” an open branch by tapping -->
+    <script>
+      if (matchMedia('(hover: none)').matches) {
+        document.querySelectorAll('.tree li').forEach(li => {
+          li.addEventListener('click', e => {
+            if (e.currentTarget !== li) return;
+            li.classList.toggle('open');
+          });
+        });
+      }
+    </script>
+    <style>
+      /* When tapped on touch devices, keep children visible */
+      .tree li.open > * > li {
+        height:auto; visibility:visible; overflow:visible; pointer-events:auto; padding:6px 10px; margin:4px 0;
+      }
+    </style>
+  </div>
+</body>
+</html>
